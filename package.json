@@ -1,0 +1,15 @@
+{
+  "name": "toolcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Công cụ kiểm tra tạp chí khoa học dựa trên dữ liệu mở OpenAlex.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "npx serve ."
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

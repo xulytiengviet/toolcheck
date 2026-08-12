@@ -1,0 +1,19 @@
+{
+  "name": "ToolCheck — Kiểm tra tạp chí khoa học",
+  "short_name": "ToolCheck",
+  "description": "Kiểm tra hồ sơ và xu hướng tạp chí khoa học từ dữ liệu OpenAlex.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07101d",
+  "theme_color": "#08111f",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
