@@ -23,7 +23,7 @@
         </svg>
       </span>
       <span><strong>Tool</strong><b>Check</b></span>
-      <span class="version">v1.0</span>
+      <span class="version">v1.0.1</span>
     </a>
     <nav aria-label="Điều hướng chính">
       <button class="nav-link" type="button" data-scroll="methodology">Phương pháp</button>
@@ -167,7 +167,7 @@
       <div class="tab-panel" id="panel-trends" role="tabpanel" aria-labelledby="tab-trends" hidden>
         <div class="two-column charts-layout">
           <article class="panel-card chart-card">
-            <div class="panel-heading"><div><span class="card-label">Sản lượng</span><h3>Công trình theo năm</h3></div><span class="trend-chip" id="growth-chip">—</span></div>
+            <div class="panel-heading"><div><span class="card-label" id="trend-basis">Toàn bộ hồ sơ · chỉ năm hoàn chỉnh</span><h3>Công trình theo năm</h3></div><span class="trend-chip" id="growth-chip">—</span></div>
             <div class="chart" id="year-chart" role="img" aria-label="Biểu đồ số công trình theo năm"></div>
           </article>
           <article class="panel-card chart-card">
@@ -183,7 +183,7 @@
           <article class="panel-card rank-card"><div class="panel-heading"><div><span class="card-label">Tổ chức</span><h3>Đóng góp nổi bật</h3></div></div><div id="institution-ranking" class="ranking"></div></article>
           <article class="panel-card rank-card"><div class="panel-heading"><div><span class="card-label">Tác giả</span><h3>Xuất hiện nhiều nhất</h3></div></div><div id="author-ranking" class="ranking"></div></article>
         </div>
-        <p class="method-note">Số liệu đóng góp được tính trên mẫu công trình gần đây, theo nguyên tắc mỗi công trình chỉ tính một lần cho mỗi thực thể. Không dùng bảng này để đánh giá năng lực cá nhân.</p>
+        <p class="method-note">Số liệu đóng góp được tính trên mẫu công trình gần đây, theo nguyên tắc mỗi công trình chỉ tính một lần cho mỗi thực thể. Tỷ lệ tập trung dùng mẫu số là các bài có metadata tương ứng, không coi dữ liệu thiếu là “đa dạng”. Không dùng bảng này để đánh giá năng lực cá nhân.</p>
       </div>
 
       <div class="tab-panel" id="panel-integrity" role="tabpanel" aria-labelledby="tab-integrity" hidden>
@@ -222,7 +222,7 @@
       <div class="method-grid">
         <article><b>1</b><h3>Xác minh định danh</h3><p>Chuẩn hóa và kiểm tra checksum ISSN, sau đó đối chiếu nguồn tương ứng trên OpenAlex.</p></article>
         <article><b>2</b><h3>Lấy mẫu có giới hạn</h3><p>Tải tối đa 1.000 công trình gần đây để giữ tốc độ và tôn trọng giới hạn API.</p></article>
-        <article><b>3</b><h3>Tổng hợp tín hiệu</h3><p>Đo biến động sản lượng, độ tập trung đóng góp, độ phủ tổ chức và cờ rút bài.</p></article>
+        <article><b>3</b><h3>Tổng hợp tín hiệu</h3><p>Xu hướng dùng chuỗi toàn hồ sơ theo các năm đã hoàn chỉnh; độ tập trung chỉ tính trên bài có metadata tương ứng.</p></article>
         <article><b>4</b><h3>Giải thích kết quả</h3><p>Điểm minh bạch phản ánh độ đầy đủ và khả năng kiểm chứng, không đồng nghĩa chất lượng học thuật.</p></article>
       </div>
       <div class="formula-note"><strong>Điểm minh bạch</strong><span>= 20% định danh + 20% độ phủ dữ liệu + 20% đa dạng đóng góp + 20% ổn định xu hướng + 20% khả năng kiểm chứng.</span></div>

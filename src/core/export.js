@@ -47,8 +47,17 @@ export function toCsv(report) {
     ['danh_gia', 'diem_minh_bach', report.assessment.score, 'Không phải điểm chất lượng tạp chí'],
     ['mau', 'so_cong_trinh', report.aggregate.total, `Từ năm ${report.sample.fromYear || ''}`],
     ['mau', 'do_phu_quoc_gia_pct', report.aggregate.attributionCoverage, ''],
+    ['mau', 'do_phu_to_chuc_pct', report.aggregate.institutionCoverage, ''],
+    ['mau', 'do_phu_tac_gia_pct', report.aggregate.authorCoverage, ''],
     ['mau', 'co_rut_bai', report.aggregate.retractedCount, 'Cờ is_retracted của OpenAlex'],
-    ...report.aggregate.years.map((row) => ['xu_huong_nam', row.year, row.count, 'Số công trình trong mẫu']),
+    ...report.aggregate.years.map((row) => [
+      'xu_huong_nam',
+      row.year,
+      row.count,
+      report.sample.trendBasis === 'source_counts_by_year_completed_years'
+        ? 'Toàn bộ hồ sơ OpenAlex; năm hoàn chỉnh'
+        : 'Số công trình trong mẫu',
+    ]),
     ...report.aggregate.countries.map((row) => ['quoc_gia', row.name, row.count, `${row.share}% mẫu`]),
     ...report.aggregate.institutions.map((row) => ['to_chuc', row.name, row.count, `${row.share}% mẫu`]),
     ...report.aggregate.authors.map((row) => ['tac_gia', row.name, row.count, `${row.share}% mẫu`]),

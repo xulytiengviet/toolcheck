@@ -56,6 +56,7 @@ export function aggregateWorks(works = []) {
 
   let worksWithCountry = 0;
   let worksWithInstitution = 0;
+  let worksWithAuthor = 0;
   let retractedCount = 0;
   let citedByInSample = 0;
   let openAccessCount = 0;
@@ -88,6 +89,7 @@ export function aggregateWorks(works = []) {
 
     if (countries.size) worksWithCountry += 1;
     if (institutions.size) worksWithInstitution += 1;
+    if (authors.size) worksWithAuthor += 1;
     countries.forEach((country) => increment(countryCounts, country));
     institutions.forEach((name, id) => incrementEntity(institutionCounts, id, name));
     authors.forEach((name, id) => incrementEntity(authorCounts, id, name));
@@ -102,28 +104,54 @@ export function aggregateWorks(works = []) {
   const authors = topRows(authorCounts, 10);
   const types = topRows(typeCounts, 8);
 
-  const withDenominator = (rows) => rows.map((row) => ({
+  const withDenominator = (rows, denominator = total) => rows.map((row) => ({
     ...row,
-    share: total ? round((row.count / total) * 100, 1) : 0,
+    share: denominator ? round((row.count / denominator) * 100, 1) : 0,
   }));
 
   return {
     total,
     years,
-    types: withDenominator(types),
-    countries: withDenominator(countries),
-    institutions: withDenominator(institutions),
-    authors: withDenominator(authors),
+    types: withDenominator(types, total),
+    // Concentration must be calculated only among works with attribution.
+    // Dividing by all works would make missing metadata look like diversity.
+    countries: withDenominator(countries, worksWithCountry),
+    institutions: withDenominator(institutions, worksWithInstitution),
+    authors: withDenominator(authors, worksWithAuthor),
     worksWithCountry,
     worksWithInstitution,
+    worksWithAuthor,
     attributionCoverage: total ? round((worksWithCountry / total) * 100, 1) : 0,
     institutionCoverage: total ? round((worksWithInstitution / total) * 100, 1) : 0,
+    authorCoverage: total ? round((worksWithAuthor / total) * 100, 1) : 0,
     retractedCount,
     retractionRate: total ? round((retractedCount / total) * 100, 2) : 0,
     citedByInSample,
     openAccessCount,
     openAccessShare: total ? round((openAccessCount / total) * 100, 1) : 0,
   };
+}
+
+/**
+ * Build a year series from source-level OpenAlex counts. The current calendar
+ * year is deliberately excluded because it is incomplete and must not be
+ * compared with a full previous year as if it were a year-on-year decline.
+ */
+export function buildSourceYearSeries(countsByYear = [], {
+  currentYear = new Date().getUTCFullYear(),
+  maxYears = 8,
+} = {}) {
+  return (Array.isArray(countsByYear) ? countsByYear : [])
+    .map((row) => ({
+      year: Number(row?.year),
+      count: Number(row?.works_count ?? row?.count),
+    }))
+    .filter((row) => Number.isInteger(row.year)
+      && row.year < currentYear
+      && Number.isFinite(row.count)
+      && row.count >= 0)
+    .sort((a, b) => a.year - b.year)
+    .slice(-Math.max(2, maxYears));
 }
 
 export function calculateTrend(years = []) {
@@ -257,15 +285,28 @@ export function buildAssessment(source, aggregate, { truncated = false, estimate
 
 export function analyzeJournal(source, sample) {
   const aggregate = aggregateWorks(sample.works || []);
+  const sampleYears = aggregate.years;
+  const sourceYears = buildSourceYearSeries(source.countsByYear);
+  const trendUsesSourceSeries = sourceYears.length >= 2;
+  if (trendUsesSourceSeries) aggregate.years = sourceYears;
+  aggregate.sampleYears = sampleYears;
   const assessment = buildAssessment(source, aggregate, sample);
+  const sampledPublicationYears = (sample.works || [])
+    .map((work) => Number(work.publication_year))
+    .filter(Number.isInteger);
   return {
     generatedAt: new Date().toISOString(),
-    methodologyVersion: '1.0.0',
+    methodologyVersion: '1.0.1',
     source,
     sample: {
       fromYear: sample.fromYear,
+      actualFromYear: sampledPublicationYears.length ? Math.min(...sampledPublicationYears) : null,
+      actualToYear: sampledPublicationYears.length ? Math.max(...sampledPublicationYears) : null,
       estimatedTotal: sample.estimatedTotal,
       truncated: sample.truncated,
+      trendBasis: trendUsesSourceSeries
+        ? 'source_counts_by_year_completed_years'
+        : 'recent_works_sample',
     },
     aggregate,
     assessment,

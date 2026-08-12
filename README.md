@@ -14,7 +14,7 @@
 - Tra cứu theo ISSN có kiểm tra checksum ISO 3297 hoặc theo tên tạp chí.
 - Gợi ý tên nguồn trực tiếp từ OpenAlex.
 - Hồ sơ định danh: ISSN-L, nhà xuất bản, loại nguồn, DOAJ, APC và liên kết OpenAlex.
-- Phân tích tối đa 1.000 công trình gần đây: xu hướng theo năm, loại công trình, quốc gia, tổ chức và tác giả.
+- Phân tích tối đa 1.000 công trình gần đây cho cơ cấu và đóng góp; xu hướng theo năm dùng chuỗi toàn hồ sơ của OpenAlex và loại năm hiện tại chưa hoàn chỉnh khỏi so sánh tăng trưởng.
 - Tín hiệu thận trọng: độ phủ quốc gia/tổ chức, mức tập trung đóng góp, biến động sản lượng và trường `is_retracted`.
 - Điểm minh bạch có công thức công khai; không dùng mô hình hộp đen.
 - Xuất báo cáo JSON, CSV chống formula injection và bản in/PDF.
@@ -57,7 +57,7 @@ Không commit khóa API vào repo, không đặt khóa trong `index.html`, JavaS
 |---|---:|---|
 | Định danh | 20% | ISSN checksum, ID OpenAlex và đơn vị chủ quản |
 | Độ phủ dữ liệu | 20% | Tỷ lệ mẫu có quốc gia và tổ chức |
-| Đa dạng đóng góp | 20% | Mức tập trung quốc gia, tổ chức và tác giả |
+| Đa dạng đóng góp | 20% | Mức tập trung quốc gia, tổ chức và tác giả trong phần mẫu có metadata tương ứng |
 | Ổn định xu hướng | 20% | Độ biến động tăng/giảm sản lượng theo năm |
 | Khả năng kiểm chứng | 20% | ISSN, trang chủ, chuỗi thời gian, trích dẫn và dấu thời gian hồ sơ |
 
@@ -82,7 +82,7 @@ ToolCheck không có backend riêng. Dữ liệu tạp chí đi thẳng từ tr�
 
 ## Giới hạn cần hiểu đúng
 
-- Mẫu tối đa 1.000 công trình trong sáu năm gần đây, không phải toàn bộ lịch sử tạp chí.
+- Mẫu tối đa 1.000 công trình trong sáu năm gần đây được dùng cho cơ cấu và đóng góp, không phải toàn bộ lịch sử tạp chí. Riêng chuỗi sản lượng theo năm lấy từ `source.counts_by_year` của toàn hồ sơ OpenAlex.
 - Trường quốc gia/tổ chức/tác giả phụ thuộc chất lượng metadata của OpenAlex.
 - `is_retracted` có thể thiếu hoặc chậm cập nhật; nên đối chiếu thông báo của nhà xuất bản và cơ sở dữ liệu chuyên biệt.
 - Không xuất hiện trong DOAJ không đồng nghĩa tạp chí có vấn đề.
@@ -106,6 +106,10 @@ Workflow `.github/workflows/pages.yml` triển khai tự động sau mỗi lần
 - ToolCheck là bản triển khai độc lập bằng JavaScript thuần, bổ sung checksum ISSN, điểm minh bạch, lấy mẫu giới hạn, API key tùy chọn và xuất báo cáo an toàn.
 
 Thông tin bản quyền nguồn tham khảo được ghi trong [NOTICE.md](./NOTICE.md).
+
+## Prompt tái sử dụng
+
+Xem [PROMPT_MAU.md](./PROMPT_MAU.md) để dùng lại quy trình tạo một công cụ web chuyên nghiệp từ mã nguồn có sẵn, bao gồm phân tích giấy phép, UI/UX, kiểm thử, GitHub Actions và triển khai GitHub Pages.
 
 ## Bảo mật
 

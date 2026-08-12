@@ -243,6 +243,9 @@ function renderReport(report) {
   text('#doaj-value', `DOAJ: ${source.isInDoaj ? 'Có' : 'Chưa thấy'}`);
 
   text('#sample-badge', `Mẫu ${formatNumber(aggregate.total)} bài`);
+  text('#trend-basis', report.sample.trendBasis === 'source_counts_by_year_completed_years'
+    ? 'Toàn bộ hồ sơ · chỉ năm hoàn chỉnh'
+    : 'Mẫu gần đây · dữ liệu thay thế');
   renderSignals(assessment.signals);
 
   text('#identity-issn', source.issnL || source.issns.join(', '));

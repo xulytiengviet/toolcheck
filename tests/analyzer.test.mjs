@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   aggregateWorks,
   analyzeJournal,
+  buildSourceYearSeries,
   calculateIssnCheckDigit,
   isValidIssn,
   normalizeIssn,
@@ -64,13 +65,31 @@ test('tổng hợp mẫu không đếm lặp thực thể trong cùng công trì
   assert.deepEqual(aggregate.years, [{ year: 2025, count: 1 }, { year: 2026, count: 2 }]);
   assert.equal(aggregate.countries[0].name, 'VN');
   assert.equal(aggregate.countries[0].count, 2);
+  assert.equal(aggregate.countries[0].share, 100);
   assert.equal(aggregate.authors[0].count, 2);
+  assert.equal(aggregate.worksWithCountry, 2);
+  assert.equal(aggregate.worksWithAuthor, 2);
+  assert.equal(aggregate.authorCoverage, 66.7);
   assert.equal(aggregate.retractedCount, 1);
   assert.equal(aggregate.citedByInSample, 14);
   assert.equal(aggregate.openAccessShare, 66.7);
 });
 
+test('chuỗi xu hướng bỏ năm hiện tại chưa hoàn chỉnh', () => {
+  const currentYear = 2026;
+  const series = buildSourceYearSeries([
+    { year: 2026, works_count: 30 },
+    { year: 2025, works_count: 120 },
+    { year: 2024, works_count: 100 },
+  ], { currentYear });
+  assert.deepEqual(series, [
+    { year: 2024, count: 100 },
+    { year: 2025, count: 120 },
+  ]);
+});
+
 test('tạo báo cáo có điểm và tín hiệu giải thích được', () => {
+  const currentYear = new Date().getUTCFullYear();
   const source = {
     id: 'S1',
     displayName: 'Tạp chí thử nghiệm',
@@ -85,7 +104,11 @@ test('tạo báo cáo có điểm và tín hiệu giải thích được', () =>
     isInDoaj: true,
     apcUsd: null,
     homepageUrl: 'https://example.org',
-    countsByYear: [{ year: 2026, works_count: 2 }],
+    countsByYear: [
+      { year: currentYear, works_count: 2 },
+      { year: currentYear - 1, works_count: 80 },
+      { year: currentYear - 2, works_count: 70 },
+    ],
     raw: { updated_date: '2026-08-12' },
   };
   const report = analyzeJournal(source, {
@@ -97,5 +120,10 @@ test('tạo báo cáo có điểm và tín hiệu giải thích được', () =>
   assert.ok(report.assessment.score >= 0 && report.assessment.score <= 100);
   assert.equal(report.assessment.signals.length, 6);
   assert.equal(report.aggregate.total, 3);
-  assert.equal(report.methodologyVersion, '1.0.0');
+  assert.deepEqual(report.aggregate.years, [
+    { year: currentYear - 2, count: 70 },
+    { year: currentYear - 1, count: 80 },
+  ]);
+  assert.equal(report.sample.trendBasis, 'source_counts_by_year_completed_years');
+  assert.equal(report.methodologyVersion, '1.0.1');
 });

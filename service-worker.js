@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toolcheck-shell-v1';
+const CACHE_NAME = 'toolcheck-shell-v1.0.1';
 const APP_SHELL = [
   './',
   './index.html',
